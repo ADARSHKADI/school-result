@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>School Result Portal</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f5f5f5;
+padding:20px;
+margin:0;
+}
+
+.container{
+max-width:500px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h1{
+text-align:center;
+font-size:22px;
+}
+
+input,select,button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:1px solid #ccc;
+border-radius:5px;
+font-size:16px;
+}
+
+button{
+background:#0b57d0;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:8px;
+text-align:center;
+}
+
+th{
+background:#0b57d0;
+color:white;
+}
+
+.resultBox{
+margin-top:20px;
+display:none;
+}
+
+.pass{
+color:green;
+font-weight:bold;
+}
+
+.fail{
+color:red;
+font-weight:bold;
+}
+
+.footer{
+margin-top:20px;
+font-size:12px;
+text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>
+P.M.G. Thakar Adarsh Highschool Kadi
+</h1>
+
+<select id="class">
+
+<option value="">Select Class</option>
+
+<option value="9-A">9-A</option>
+<option value="9-B">9-B</option>
+
+</select>
+
+<input type="text"
+id="roll"
+placeholder="Enter Roll Number">
+
+<input type="text"
+id="dob"
+placeholder="DD-MM-YYYY">
+
+<button onclick="getResult()">
+View Result
+</button>
+
+<div class="resultBox" id="resultBox">
+
+<h2 id="studentName"></h2>
+
+<p><b>Class:</b> <span id="className"></span></p>
+
+<p><b>Roll No:</b> <span id="rollNo"></span></p>
+
+<table>
+
+<thead>
+<tr>
+<th>વિષય</th>
+<th>ગુણ</th>
+</tr>
+</thead>
+
+<tbody id="marksTable">
+</tbody>
+
+</table>
+
+<h3>Total: <span id="total"></span></h3>
+
+<h3>Percentage: <span id="percentage"></span>%</h3>
+
+<h3>Grade: <span id="grade"></span></h3>
+
+<h3>
+Result:
+<span id="result"></span>
+</h3>
+
+<h3>Rank: <span id="rank"></span></h3>
+
+<button onclick="downloadPDF()">
+Download PDF
+</button>
+
+<div class="footer">
+This is computer generated marksheet
+</div>
+
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+
+const API =
+"PASTE_YOUR_APPS_SCRIPT_URL_HERE";
+
+async function getResult(){
+
+const className =
+document.getElementById("class").value;
+
+const roll =
+document.getElementById("roll").value;
+
+const dob =
+document.getElementById("dob").value;
+
+const url =
+`${API}?class=${className}&roll=${roll}&dob=${dob}`;
+
+const response =
+await fetch(url);
+
+const data =
+await response.json();
+
+if(data.status === "success"){
+
+document.getElementById("resultBox").style.display="block";
+
+document.getElementById("studentName").innerText=data.name;
+
+document.getElementById("className").innerText=data.class;
+
+document.getElementById("rollNo").innerText=data.roll;
+
+document.getElementById("total").innerText=data.total;
+
+document.getElementById("percentage").innerText=data.percentage;
+
+document.getElementById("grade").innerText=data.grade;
+
+document.getElementById("rank").innerText=data.rank;
+
+const resultEl =
+document.getElementById("result");
+
+resultEl.innerText=data.result;
+
+resultEl.className=
+data.result=="PASS" ? "pass":"fail";
+
+let html="";
+
+data.subjects.forEach(sub=>{
+
+html += `
+<tr>
+<td>${sub.subject}</td>
+<td>${sub.marks}/100</td>
+</tr>
+`;
+
+});
+
+document.getElementById("marksTable").innerHTML=html;
+
+}else{
+
+alert("Invalid Details");
+
+}
+
+}
+
+function downloadPDF(){
+
+const element =
+document.getElementById("resultBox");
+
+html2pdf().from(element).save();
+
+}
+
+</script>
+
+</body>
+</html>
